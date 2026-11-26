@@ -1,0 +1,182 @@
+{#
+ # Full path of organizational structure — Web rebuild (backfill) page.
+ # Read-only preview by default; controlled write gated by config:UPDATE +
+ # CSRF + fresh backup + confirmation phrase + acknowledgement.
+ # @license GPL-3.0-or-later
+ #}
+{% extends "layout/page_without_tabs.html.twig" %}
+
+{% block content_title %}
+  {{ __('Backfill existing groups', 'fullpathoforganizationalstructure') }}
+{% endblock %}
+
+{% block content_body %}
+  <style>
+    .fpos-pages, .fpos-pages * {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", "Noto Sans CJK SC",
+        "Source Han Sans SC", "WenQuanYi Micro Hei", Roboto, "Helvetica Neue", Arial,
+        sans-serif;
+    }
+    .fpos-pages .fpos-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <div class="fpos-pages">
+
+  {# ---- Backup card ---- #}
+  <div class="card">
+    <div class="card-body">
+      <h3>{{ __('Group backup', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="text-muted">
+        {{ __('Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before the rebuild can run.', 'fullpathoforganizationalstructure')|format(max_age_minutes) }}
+      </p>
+
+      {% if fresh_backup is not null %}
+        <div class="alert alert-success">
+          {{ __('Fresh backup available', 'fullpathoforganizationalstructure') }}:
+          <span class="fpos-mono">{{ fresh_backup.name }}</span>
+          — {{ fresh_backup.rows }} {{ __('groups', 'fullpathoforganizationalstructure') }},
+          {{ fresh_backup.age }} {{ __('seconds ago', 'fullpathoforganizationalstructure') }}.
+        </div>
+      {% else %}
+        <div class="alert alert-warning">
+          {{ __('No backup created within the last hour. The rebuild is disabled until you create one.', 'fullpathoforganizationalstructure') }}
+        </div>
+      {% endif %}
+
+      {% if can_write %}
+        <form method="post" action="rebuild" class="row g-3 align-items-end">
+          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="op" value="backup">
+          <input type="hidden" name="limit" value="{{ limit }}">
+          <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">
+              {{ __('Back up groups now', 'fullpathoforganizationalstructure') }}
+            </button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if error is not null %}
+    <div class="alert alert-danger mt-3">{{ error }}</div>
+  {% endif %}
+  {% if notice is not null %}
+    <div class="alert alert-success mt-3">{{ notice }}</div>
+  {% endif %}
+
+  {# ---- Read-only preview card ---- #}
+  <div class="card mt-3">
+    <div class="card-body">
+      <h3>{{ __('Rebuild preview (read-only)', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="text-muted">
+        {{ __('Flat groups with an LDAP DN will be attached to their parent group. Missing parent levels are created according to the configuration. This preview performs no writes.', 'fullpathoforganizationalstructure') }}
+      </p>
+      <div class="row text-center">
+        <div class="col"><div class="display-6">{{ stats.flat }}</div><div class="text-muted">{{ __('Flat groups', 'fullpathoforganizationalstructure') }}</div></div>
+        <div class="col"><div class="display-6">{{ stats.attached }}</div><div class="text-muted">{{ __('Attached groups', 'fullpathoforganizationalstructure') }}</div></div>
+        <div class="col"><div class="display-6">{{ preview.attachable }}</div><div class="text-muted">{{ __('Will be attached', 'fullpathoforganizationalstructure') }}</div></div>
+        <div class="col"><div class="display-6">{{ preview.skipped }}</div><div class="text-muted">{{ __('Skipped', 'fullpathoforganizationalstructure') }}</div></div>
+      </div>
+
+      <form method="post" action="rebuild" class="row g-3 align-items-end mt-2">
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-3">
+          <label class="form-label" for="limit">{{ __('Limit (0 = all)', 'fullpathoforganizationalstructure') }}</label>
+          <input type="number" min="0" class="form-control" name="limit" id="limit" value="{{ limit }}">
+        </div>
+        <div class="col-md-9 d-flex gap-2">
+          <button type="submit" name="op" value="preview" class="btn btn-outline-secondary">
+            {{ __('Refresh preview (read-only)', 'fullpathoforganizationalstructure') }}
+          </button>
+          <a href="config" class="btn btn-outline-secondary">
+            {{ __('Back to configuration', 'fullpathoforganizationalstructure') }}
+          </a>
+        </div>
+      </form>
+
+      {% if preview.rows|length > 0 %}
+        <div class="table-responsive mt-3" style="max-height: 460px; overflow-y: auto;">
+          <table class="table table-striped table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{{ __('Group', 'fullpathoforganizationalstructure') }}</th>
+                <th>{{ __('Path after rebuild', 'fullpathoforganizationalstructure') }}</th>
+                <th>{{ __('Status', 'fullpathoforganizationalstructure') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in preview.rows %}
+                <tr>
+                  <td class="text-muted">{{ r.id }}</td>
+                  <td>{{ r.name }}</td>
+                  <td>{{ r.path ?: '-' }}</td>
+                  <td>
+                    {% if r.status == 'attachable' %}
+                      <span class="badge bg-success">{{ __('Attach', 'fullpathoforganizationalstructure') }}</span>
+                    {% elseif r.status == 'top_level' %}
+                      <span class="badge bg-info" title="{{ __('Top-level: the group sits directly below the LDAP search base, so it has no parent to attach to.', 'fullpathoforganizationalstructure') }}">{{ __('Top-level (no parent)', 'fullpathoforganizationalstructure') }}</span>
+                    {% elseif r.status == 'no_dn' %}
+                      <span class="badge bg-secondary">{{ __('No LDAP DN', 'fullpathoforganizationalstructure') }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ __('No hierarchy', 'fullpathoforganizationalstructure') }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-success mt-3">
+          {{ __('No flat groups to backfill. All groups already have a parent.', 'fullpathoforganizationalstructure') }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ---- Controlled execute card ---- #}
+  <div class="card mt-3 border-warning">
+    <div class="card-body">
+      <h3 class="text-warning">{{ __('Execute rebuild (controlled)', 'fullpathoforganizationalstructure') }}</h3>
+      <div class="alert alert-warning">
+        {{ __('Writes glpi_groups: attaches flat groups to their parent and may create missing parent levels. This does NOT change group members. It is reversible only by restoring a backup from the reconciliation page. Review the preview above first.', 'fullpathoforganizationalstructure') }}
+      </div>
+      {% if not can_write %}
+        <div class="alert alert-warning">{{ __('Disabled: requires configuration write access.', 'fullpathoforganizationalstructure') }}</div>
+      {% elseif fresh_backup is null %}
+        <div class="alert alert-warning">{{ __('Disabled: create a fresh backup first.', 'fullpathoforganizationalstructure') }}</div>
+      {% else %}
+        <form method="post" action="rebuild">
+          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="op" value="apply">
+          <input type="hidden" name="limit" value="{{ limit }}">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="rebuild_ack" value="1" id="rebuild_ack">
+            <label class="form-check-label" for="rebuild_ack">
+              {{ __('I reviewed the preview and confirm the rebuild.', 'fullpathoforganizationalstructure') }}
+            </label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="confirm_rebuild">
+              {{ __('Type', 'fullpathoforganizationalstructure') }} <code class="fpos-mono">{{ confirm_rebuild }}</code> {{ __('to confirm', 'fullpathoforganizationalstructure') }}
+            </label>
+            <input type="text" class="form-control fpos-mono" name="confirm_phrase" id="confirm_rebuild" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-warning">
+            {{ __('Execute rebuild', 'fullpathoforganizationalstructure') }}
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="text-muted mt-3"><small>
+    {{ __('Command line equivalent:', 'fullpathoforganizationalstructure') }}
+    <code>php bin/console plugins:fullpathoforganizationalstructure:rebuild --dry-run</code> /
+    <code>...:rebuild</code>
+  </small></p>
+
+  </div>{# /.fpos-pages #}
+{% endblock %}

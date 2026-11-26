@@ -1,0 +1,535 @@
+{#
+ # Full path of organizational structure — Web reconciliation page.
+ # Read-only diff by default; controlled writes (ADD/RENAME, MOVE/DELETE) and
+ # snapshot backup/restore, all gated by config rights + CSRF + confirmations.
+ # @license GPL-3.0-or-later
+ #}
+{% extends "layout/page_without_tabs.html.twig" %}
+
+{% block content_title %}
+  {{ __('LDAP group reconciliation', 'fullpathoforganizationalstructure') }}
+{% endblock %}
+
+{% block content_body %}
+  {# Chinese font stack: falls back gracefully on any OS; harmless for Latin text. #}
+  <style>
+    .fpos-pages, .fpos-pages * {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", "Noto Sans CJK SC",
+        "Source Han Sans SC", "WenQuanYi Micro Hei", Roboto, "Helvetica Neue", Arial,
+        sans-serif;
+    }
+    .fpos-pages .fpos-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <div class="fpos-pages">
+
+  {# ---- Backup card ---- #}
+  <div class="card">
+    <div class="card-body">
+      <h3>{{ __('Group backup', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="text-muted">
+        {{ __('Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before MOVE, DELETE or rollback can run.', 'fullpathoforganizationalstructure')|format(max_age_minutes) }}
+      </p>
+
+      {% if fresh_backup is not null %}
+        <div class="alert alert-success">
+          {{ __('Fresh backup available', 'fullpathoforganizationalstructure') }}:
+          <span class="fpos-mono">{{ fresh_backup.name }}</span>
+          — {{ fresh_backup.rows }} {{ __('groups', 'fullpathoforganizationalstructure') }},
+          {{ fresh_backup.age }} {{ __('seconds ago', 'fullpathoforganizationalstructure') }}.
+        </div>
+      {% else %}
+        <div class="alert alert-warning">
+          {{ __('No backup created within the last hour. MOVE, DELETE and rollback are disabled until you create one.', 'fullpathoforganizationalstructure') }}
+        </div>
+      {% endif %}
+
+      {% if can_write %}
+        <form method="post" action="reconcile" class="row g-3 align-items-end">
+          <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="op" value="backup">
+          <input type="hidden" name="auth" value="{{ auth }}">
+          <input type="hidden" name="entity" value="{{ entity }}">
+          <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">
+              {{ __('Back up groups now', 'fullpathoforganizationalstructure') }}
+            </button>
+          </div>
+        </form>
+      {% endif %}
+
+      {% if backups|length > 0 %}
+        <details class="mt-3">
+          <summary class="text-muted">{{ __('Backup history', 'fullpathoforganizationalstructure') }} ({{ backups|length }})</summary>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm align-middle">
+              <thead><tr>
+                <th>{{ __('File', 'fullpathoforganizationalstructure') }}</th>
+                <th>{{ __('Created', 'fullpathoforganizationalstructure') }}</th>
+                <th>{{ __('Groups', 'fullpathoforganizationalstructure') }}</th>
+                <th>{{ __('Status', 'fullpathoforganizationalstructure') }}</th>
+              </tr></thead>
+              <tbody>
+                {% for b in backups %}
+                  <tr>
+                    <td class="fpos-mono">{{ b.name }}</td>
+                    <td>{{ b.created ? b.created|date('Y-m-d H:i:s') : '-' }}</td>
+                    <td>{{ b.rows }}</td>
+                    <td>
+                      {% if not b.valid %}
+                        <span class="badge bg-danger">{{ __('Checksum invalid', 'fullpathoforganizationalstructure') }}</span>
+                      {% elseif b.fresh %}
+                        <span class="badge bg-success">{{ __('Fresh (under 1h)', 'fullpathoforganizationalstructure') }}</span>
+                      {% else %}
+                        <span class="badge bg-secondary">{{ __('Expired', 'fullpathoforganizationalstructure') }}</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ---- Duplicate merge card (native vs plugin-created shells) ---- #}
+  {% if duplicates is not null %}
+    <div class="card mt-3 border-warning">
+      <div class="card-body">
+        <h3>{{ __('Duplicate groups (native vs plugin-created)', 'fullpathoforganizationalstructure') }}</h3>
+        <p class="text-muted">
+          {{ __('The rebuild creates shell groups for hierarchy levels. When a same-named group was already imported natively from LDAP, the shell duplicates it: shells hold the hierarchy children but no members, native groups hold the members. Merging re-parents the shell children to the native group and physically deletes the shell. Same-named groups in DIFFERENT LDAP branches are never merged automatically and are listed for manual review.', 'fullpathoforganizationalstructure') }}
+        </p>
+        <p>
+          {{ __('Name clusters', 'fullpathoforganizationalstructure') }}: <strong>{{ duplicates.clusters }}</strong>
+          &nbsp;|&nbsp; {{ __('Auto-merge eligible pairs', 'fullpathoforganizationalstructure') }}: <strong>{{ duplicates.eligible }}</strong>
+        </p>
+
+        {% if duplicates.pairs|length > 0 %}
+          <form method="post" action="reconcile">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="op" value="merge_duplicates">
+            <input type="hidden" name="auth" value="{{ auth }}">
+            <input type="hidden" name="entity" value="{{ entity }}">
+            <div class="table-responsive mt-2" style="max-height: 380px; overflow-y: auto;">
+              <table class="table table-striped table-sm align-middle">
+                <thead><tr>
+                  <th></th>
+                  <th>#</th>
+                  <th>{{ __('Shell group (plugin, will be removed)', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Children', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Native group (kept)', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Members', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Native DN', 'fullpathoforganizationalstructure') }}</th>
+                </tr></thead>
+                <tbody>
+                  {% for p in duplicates.pairs %}
+                    <tr>
+                      <td>
+                        {% if can_write and fresh_backup is not null %}
+                          <input class="form-check-input" type="checkbox" name="shells[]" value="{{ p.shell_id }}"
+                                 id="dup_{{ p.shell_id }}" aria-label="{{ __('Select duplicate pair', 'fullpathoforganizationalstructure') }}">
+                        {% endif %}
+                      </td>
+                      <td class="text-muted">{{ loop.index }}</td>
+                      <td>
+                        <span class="badge bg-warning text-dark">{{ __('Shell', 'fullpathoforganizationalstructure') }}</span>
+                        #{{ p.shell_id }} {{ p.shell_name }}
+                      </td>
+                      <td>{{ p.shell_children }}</td>
+                      <td>
+                        <span class="badge bg-success">{{ __('Native', 'fullpathoforganizationalstructure') }}</span>
+                        #{{ p.native_id }} {{ p.native_name }}
+                      </td>
+                      <td>{{ p.native_members }}</td>
+                      <td class="fpos-mono"><small>{{ p.native_dn }}</small></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if can_write and fresh_backup is not null %}
+              <div class="alert alert-warning mt-2">
+                {{ __('Merging physically deletes the shell groups. It is reversible only by restoring a backup from this page. Review each pair carefully.', 'fullpathoforganizationalstructure') }}
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" name="merge_ack" value="1" id="merge_ack">
+                  <label class="form-check-label" for="merge_ack">
+                    {{ __('I reviewed the selected duplicate pairs and confirm the merge.', 'fullpathoforganizationalstructure') }}
+                  </label>
+                </div>
+                <div class="mt-2">
+                  <label class="form-label" for="confirm_merge">
+                    {{ __('Type', 'fullpathoforganizationalstructure') }} <code class="fpos-mono">{{ confirm_merge }}</code> {{ __('to confirm', 'fullpathoforganizationalstructure') }}
+                  </label>
+                  <input type="text" class="form-control fpos-mono" name="confirm_phrase" id="confirm_merge" autocomplete="off" style="max-width: 320px;">
+                </div>
+                <button type="submit" class="btn btn-warning mt-2">
+                  {{ __('Merge selected duplicates', 'fullpathoforganizationalstructure') }}
+                </button>
+              </div>
+            {% else %}
+              <div class="alert alert-warning mt-2">{{ __('Disabled: needs config write access and a backup created within the last hour.', 'fullpathoforganizationalstructure') }}</div>
+            {% endif %}
+          </form>
+        {% else %}
+          <div class="alert alert-success mt-2">{{ __('No auto-merge eligible duplicate pairs.', 'fullpathoforganizationalstructure') }}</div>
+        {% endif %}
+
+        {% if duplicates.unmatched|length > 0 %}
+          <details class="mt-3">
+            <summary class="text-muted">
+              {{ __('Manual review (same name, different LDAP branch)', 'fullpathoforganizationalstructure') }} ({{ duplicates.unmatched|length }})
+            </summary>
+            <div class="table-responsive mt-2">
+              <table class="table table-sm align-middle">
+                <thead><tr>
+                  <th>#</th>
+                  <th>{{ __('Group', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Children', 'fullpathoforganizationalstructure') }}</th>
+                  <th>{{ __('Members', 'fullpathoforganizationalstructure') }}</th>
+                  <th>DN</th>
+                  <th>{{ __('Reason', 'fullpathoforganizationalstructure') }}</th>
+                </tr></thead>
+                <tbody>
+                  {% for u in duplicates.unmatched %}
+                    <tr>
+                      <td class="text-muted">{{ loop.index }}</td>
+                      <td>#{{ u.id }} {{ u.name }}</td>
+                      <td>{{ u.children }}</td>
+                      <td>{{ u.members }}</td>
+                      <td class="fpos-mono"><small>{{ u.dn ?: '-' }}</small></td>
+                      <td>
+                        {% if u.reason == 'no_matching_native' %}
+                          <span class="badge bg-secondary">{{ __('No native group at the same DN path', 'fullpathoforganizationalstructure') }}</span>
+                        {% elseif u.reason == 'shell_without_native' %}
+                          <span class="badge bg-secondary">{{ __('Shell without a same-name native group', 'fullpathoforganizationalstructure') }}</span>
+                        {% elseif u.reason == 'cycle_risk' %}
+                          <span class="badge bg-danger">{{ __('Merge would create a cycle', 'fullpathoforganizationalstructure') }}</span>
+                        {% else %}
+                          <span class="badge bg-secondary">{{ u.reason }}</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {# ---- Selector form (read-only generation + CSV) ---- #}
+  <div class="card mt-3">
+    <div class="card-body">
+      <p class="text-muted">
+        {{ __('Compare LDAP groups against GLPI. Generating a diff is read-only.', 'fullpathoforganizationalstructure') }}
+      </p>
+      <form method="post" action="reconcile" class="row g-3 align-items-end">
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-5">
+          <label class="form-label" for="auth">{{ __('LDAP server', 'fullpathoforganizationalstructure') }}</label>
+          <select class="form-select" name="auth" id="auth">
+            {% for sid, sname in servers %}
+              <option value="{{ sid }}" {% if sid == auth %}selected{% endif %}>{{ sname }} (#{{ sid }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="entity">{{ __('Entity id', 'fullpathoforganizationalstructure') }}</label>
+          <input type="number" min="0" class="form-control" name="entity" id="entity" value="{{ entity }}">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" name="op" value="diff" class="btn btn-primary">
+            {{ __('Generate diff (read-only)', 'fullpathoforganizationalstructure') }}
+          </button>
+          <button type="submit" name="op" value="csv" class="btn btn-outline-secondary">
+            {{ __('Download CSV (read-only)', 'fullpathoforganizationalstructure') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if error is not null %}
+    <div class="alert alert-danger mt-3">{{ error }}</div>
+  {% endif %}
+  {% if notice is not null %}
+    <div class="alert alert-success mt-3">{{ notice }}</div>
+  {% endif %}
+
+  {% if diff is not null %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <h3>{{ __('Comparison result', 'fullpathoforganizationalstructure') }}</h3>
+        <p class="text-muted">
+          {{ __('LDAP server', 'fullpathoforganizationalstructure') }}: {{ diff.auth_name }} (#{{ auth }})
+          &nbsp;|&nbsp; {{ __('basedn', 'fullpathoforganizationalstructure') }}: {{ diff.basedn }}<br>
+          {{ __('LDAP groups', 'fullpathoforganizationalstructure') }}: {{ diff.ldap_count }}
+          &nbsp;|&nbsp; {{ __('GLPI groups with DN', 'fullpathoforganizationalstructure') }}: {{ diff.glpi_count }}
+          &nbsp;|&nbsp; {{ __('Entity', 'fullpathoforganizationalstructure') }}: {{ entity }}
+        </p>
+
+        {% for w in diff.warnings %}
+          <div class="alert alert-warning">{{ w }}</div>
+        {% endfor %}
+
+        <div class="row text-center">
+          <div class="col"><div class="display-6">{{ diff.counts.ADD }}</div><div class="text-muted">{{ __('ADD', 'fullpathoforganizationalstructure') }}</div></div>
+          <div class="col"><div class="display-6">{{ diff.counts.RENAME }}</div><div class="text-muted">{{ __('RENAME', 'fullpathoforganizationalstructure') }}</div></div>
+          <div class="col"><div class="display-6">{{ diff.counts.MOVE }}</div><div class="text-muted">{{ __('MOVE (review)', 'fullpathoforganizationalstructure') }}</div></div>
+          <div class="col"><div class="display-6">{{ diff.counts.DELETE }}</div><div class="text-muted">{{ __('DELETE (review)', 'fullpathoforganizationalstructure') }}</div></div>
+        </div>
+
+        {% if diff.actions|length == 0 %}
+          <div class="alert alert-success mt-3">{{ __('No differences. LDAP and GLPI are in sync.', 'fullpathoforganizationalstructure') }}</div>
+        {% else %}
+          {# The diff table lives INSIDE the risk-apply form so checkboxes submit
+             their row indexes. Columns show all action types; only MOVE/DELETE
+             rows are selectable. #}
+          <form method="post" action="reconcile" id="fpos_risk_form">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="op" value="apply_risky">
+            <input type="hidden" name="auth" value="{{ auth }}">
+            <input type="hidden" name="entity" value="{{ entity }}">
+            {% if can_write and fresh_backup is not null and (diff.counts.MOVE > 0 or diff.counts.DELETE > 0) %}
+              <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="fpos_select_all_btn"
+                        data-select-all="{{ __('Select all', 'fullpathoforganizationalstructure') }}"
+                        data-deselect-all="{{ __('Deselect all', 'fullpathoforganizationalstructure') }}"
+                        data-count-label="{{ __('selected', 'fullpathoforganizationalstructure') }}">
+                  {{ __('Select all', 'fullpathoforganizationalstructure') }}
+                </button>
+                <span class="text-muted small" id="fpos_selected_count"></span>
+              </div>
+            {% endif %}
+            <div class="table-responsive mt-3">
+              <table class="table table-striped table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th title="{{ __('Select MOVE/DELETE', 'fullpathoforganizationalstructure') }}">
+                      {% if can_write and fresh_backup is not null and (diff.counts.MOVE > 0 or diff.counts.DELETE > 0) %}
+                        <input class="form-check-input" type="checkbox" id="fpos_select_all"
+                               aria-label="{{ __('Select all', 'fullpathoforganizationalstructure') }}">
+                      {% else %}
+                        ✓
+                      {% endif %}
+                    </th>
+                    <th>#</th>
+                    <th>{{ __('Type', 'fullpathoforganizationalstructure') }}</th>
+                    <th>{{ __('Confidence', 'fullpathoforganizationalstructure') }}</th>
+                    <th>{{ __('GLPI group', 'fullpathoforganizationalstructure') }}</th>
+                    <th>{{ __('LDAP cn', 'fullpathoforganizationalstructure') }}</th>
+                    <th>{{ __('Old path', 'fullpathoforganizationalstructure') }}</th>
+                    <th>{{ __('New path', 'fullpathoforganizationalstructure') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in diff.actions %}
+                    {% set risky = (a.type == 'MOVE' or a.type == 'DELETE') %}
+                    <tr class="{{ risky ? 'table-warning' : '' }}">
+                      <td>
+                        {% if risky and can_write and fresh_backup is not null %}
+                          <input class="form-check-input fpos-risk-checkbox" type="checkbox" name="selected[]" value="{{ loop.index0 }}"
+                                 id="sel_{{ loop.index0 }}" aria-label="{{ __('Select row', 'fullpathoforganizationalstructure') }}">
+                        {% endif %}
+                      </td>
+                      <td class="text-muted">{{ loop.index0 }}</td>
+                      <td>{{ __(a.type, 'fullpathoforganizationalstructure') }}</td>
+                      <td>{{ __(a.confidence, 'fullpathoforganizationalstructure') }}</td>
+                      <td>{{ a.glpi_id ? ('#' ~ a.glpi_id ~ ' ' ~ a.glpi_name) : '-' }}</td>
+                      <td>{{ a.ldap_cn ?: '-' }}</td>
+                      <td>{{ a.old_path ?: '-' }}</td>
+                      <td>{{ a.new_path ?: '-' }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-muted"><small>! = {{ __('needs manual review', 'fullpathoforganizationalstructure') }}</small></p>
+
+            {# ---- Safe apply: high-confidence ADD/RENAME (separate form) ---- #}
+            {% if can_write and (diff.counts.ADD > 0 or diff.counts.RENAME > 0) %}
+              <div class="card mt-3 border-warning">
+                <div class="card-body">
+                  <h3 class="text-warning">{{ __('Apply high-confidence changes (controlled)', 'fullpathoforganizationalstructure') }}</h3>
+                  <div class="alert alert-warning">
+                    {{ __('Writes glpi_groups. Only high-confidence ADD and RENAME are applied; MOVE/DELETE are handled separately below.', 'fullpathoforganizationalstructure') }}
+                  </div>
+                  <button type="button" class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#fpos_safe_apply">
+                    {{ __('Open ADD / RENAME apply', 'fullpathoforganizationalstructure') }}
+                  </button>
+                </div>
+              </div>
+            {% endif %}
+
+            {# ---- Risky apply: selected MOVE/DELETE ---- #}
+            {% if can_write and (diff.counts.MOVE > 0 or diff.counts.DELETE > 0) %}
+              <div class="card mt-3 border-danger">
+                <div class="card-body">
+                  <h3 class="text-danger">{{ __('Apply selected MOVE / DELETE', 'fullpathoforganizationalstructure') }}</h3>
+                  <div class="alert alert-danger">
+                    {{ __('MOVE re-parents groups; DELETE PHYSICALLY removes them from glpi_groups (GLPI core moves any child groups up to the parent of the deleted group). This is IRREVERSIBLE except by restoring a backup. Both require a backup made within the last hour - review each selected row carefully.', 'fullpathoforganizationalstructure') }}
+                  </div>
+                  {% if fresh_backup is null %}
+                    <div class="alert alert-warning">{{ __('Disabled: create a fresh backup first.', 'fullpathoforganizationalstructure') }}</div>
+                  {% else %}
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="risk_ack" value="1" id="risk_ack">
+                      <label class="form-check-label" for="risk_ack">
+                        {{ __('I reviewed the selected MOVE/DELETE rows.', 'fullpathoforganizationalstructure') }}
+                      </label>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="confirm_risky">
+                        {{ __('Type', 'fullpathoforganizationalstructure') }} <code class="fpos-mono">{{ confirm_risky }}</code> {{ __('to confirm', 'fullpathoforganizationalstructure') }}
+                      </label>
+                      <input type="text" class="form-control fpos-mono" name="confirm_phrase" id="confirm_risky" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-danger">
+                      {{ __('Apply selected MOVE / DELETE', 'fullpathoforganizationalstructure') }}
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+          </form>
+
+          {# ---- Select-all behaviour for the MOVE/DELETE checkboxes (no extra POST data) ---- #}
+          {% if can_write and fresh_backup is not null and (diff.counts.MOVE > 0 or diff.counts.DELETE > 0) %}
+            <script>
+              (function () {
+                var master = document.getElementById('fpos_select_all');
+                var button = document.getElementById('fpos_select_all_btn');
+                var counter = document.getElementById('fpos_selected_count');
+                var boxes = Array.prototype.slice.call(
+                  document.querySelectorAll('#fpos_risk_form input.fpos-risk-checkbox')
+                );
+                if (!master && !button) { return; }
+
+                function checkedCount() {
+                  return boxes.filter(function (b) { return b.checked; }).length;
+                }
+                function refresh() {
+                  var n = checkedCount();
+                  var all = boxes.length > 0 && n === boxes.length;
+                  if (master) {
+                    master.checked = all;
+                    master.indeterminate = n > 0 && !all;
+                  }
+                  if (button) {
+                    button.textContent = all
+                      ? button.getAttribute('data-deselect-all')
+                      : button.getAttribute('data-select-all');
+                  }
+                  if (counter) {
+                    counter.textContent = n + ' / ' + boxes.length + ' ' + counter.getAttribute('data-count-label');
+                  }
+                }
+                function setAll(value) {
+                  boxes.forEach(function (b) { b.checked = value; });
+                  refresh();
+                }
+                if (master) {
+                  master.addEventListener('change', function () { setAll(master.checked); });
+                }
+                if (button) {
+                  button.addEventListener('click', function () { setAll(checkedCount() !== boxes.length); });
+                }
+                boxes.forEach(function (b) { b.addEventListener('change', refresh); });
+                if (counter) {
+                  counter.setAttribute(
+                    'data-count-label',
+                    button ? button.getAttribute('data-count-label') : ''
+                  );
+                }
+                refresh();
+              })();
+            </script>
+          {% endif %}
+
+          {# ---- Safe apply form must be separate (different confirm phrase) ---- #}
+          {% if can_write and (diff.counts.ADD > 0 or diff.counts.RENAME > 0) %}
+            <div class="collapse mt-3" id="fpos_safe_apply">
+              <div class="card border-warning">
+                <div class="card-body">
+                  <form method="post" action="reconcile">
+                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="op" value="apply">
+                    <input type="hidden" name="auth" value="{{ auth }}">
+                    <input type="hidden" name="entity" value="{{ entity }}">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="backup_ack" value="1" id="backup_ack">
+                      <label class="form-check-label" for="backup_ack">
+                        {{ __('I have backed up glpi_groups.', 'fullpathoforganizationalstructure') }}
+                      </label>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="confirm_safe">
+                        {{ __('Type', 'fullpathoforganizationalstructure') }} <code class="fpos-mono">{{ confirm_safe }}</code> {{ __('to confirm', 'fullpathoforganizationalstructure') }}
+                      </label>
+                      <input type="text" class="form-control fpos-mono" name="confirm_phrase" id="confirm_safe" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-warning">
+                      {{ __('Apply ADD / RENAME', 'fullpathoforganizationalstructure') }}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {# ---- Rollback card ---- #}
+    <div class="card mt-3 border-danger">
+      <div class="card-body">
+        <h3 class="text-danger">{{ __('Roll back groups to a backup', 'fullpathoforganizationalstructure') }}</h3>
+        <div class="alert alert-danger">
+          {{ __('DESTRUCTIVE: restores the entire glpi_groups table to the selected snapshot. ALL changes made after the backup (including LDAP imports and manual edits) will be reverted. There is no undo after this step except another backup.', 'fullpathoforganizationalstructure') }}
+        </div>
+        {% if can_write and fresh_backup is not null %}
+          <form method="post" action="reconcile">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="op" value="rollback">
+            <input type="hidden" name="auth" value="{{ auth }}">
+            <input type="hidden" name="entity" value="{{ entity }}">
+            <div class="mb-3">
+              <label class="form-label" for="backup_name">{{ __('Backup to restore', 'fullpathoforganizationalstructure') }}</label>
+              <select class="form-select fpos-mono" name="backup_name" id="backup_name">
+                {% for b in backups %}
+                  {% if b.fresh and b.valid %}
+                    <option value="{{ b.name }}">{{ b.name }} ({{ b.rows }} {{ __('groups', 'fullpathoforganizationalstructure') }}, {{ b.age }}s)</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="rollback_ack" value="1" id="rollback_ack">
+              <label class="form-check-label" for="rollback_ack">
+                {{ __('I understand all post-backup changes will be reverted.', 'fullpathoforganizationalstructure') }}
+              </label>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="confirm_backup">
+                {{ __('Type', 'fullpathoforganizationalstructure') }} <code class="fpos-mono">{{ confirm_backup }}</code> {{ __('to confirm', 'fullpathoforganizationalstructure') }}
+              </label>
+              <input type="text" class="form-control fpos-mono" name="confirm_phrase" id="confirm_backup" autocomplete="off">
+            </div>
+            <button type="submit" class="btn btn-danger">
+              {{ __('Restore glpi_groups from backup', 'fullpathoforganizationalstructure') }}
+            </button>
+          </form>
+        {% else %}
+          <div class="alert alert-warning">{{ __('Disabled: needs config write access and a backup created within the last hour.', 'fullpathoforganizationalstructure') }}</div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+  </div>{# /.fpos-pages #}
+{% endblock %}

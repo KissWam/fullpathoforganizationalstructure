@@ -1,0 +1,466 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: fullpathoforganizationalstructure 0.4.0\n"
+"POT-Creation-Date: 2026-11-18 10:00+0800\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Full path of organizational structure"
+msgstr ""
+
+msgid "Rebuilds the GLPI group tree from LDAP group DNs so leaf groups display their full organizational path."
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Create missing parent groups"
+msgstr ""
+
+msgid "Create structural parent groups for missing LDAP OU levels."
+msgstr ""
+
+msgid "Skip dc= levels"
+msgstr ""
+
+msgid "Exclude domain component (dc) RDNs from the group path."
+msgstr ""
+
+msgid "Hierarchy root OU (strip this level and above)"
+msgstr ""
+
+msgid "Enter the directory root OU name (e.g. SHPannatek). That OU and everything above it (dc=...) are excluded; only the OU levels BELOW it form the group path. A full base DN (ou=SHPannatek,dc=example,dc=com) is also accepted as an exact suffix. Leave empty to keep all OU levels."
+msgstr ""
+
+msgid "Backfill existing groups"
+msgstr ""
+
+msgid "Rebuild the hierarchy for groups already imported from LDAP. The Web page shows a read-only preview first, then requires a fresh backup and explicit confirmation before writing."
+msgstr ""
+
+msgid "Open backfill page"
+msgstr ""
+
+msgid "Command line equivalent (read-only preview / execute):"
+msgstr ""
+
+msgid "Reconcile with LDAP"
+msgstr ""
+
+msgid "Use the Web page to generate a read-only diff, download CSV, and apply high-confidence ADD/RENAME. MOVE/DELETE remain CLI-only."
+msgstr ""
+
+msgid "Open reconciliation page"
+msgstr ""
+
+msgid "Command line (read-only / full apply incl. MOVE, DELETE):"
+msgstr ""
+
+msgid "LDAP group reconciliation"
+msgstr ""
+
+msgid "Compare LDAP groups against GLPI. Generating a diff is read-only."
+msgstr ""
+
+msgid "LDAP server"
+msgstr ""
+
+msgid "Entity id"
+msgstr ""
+
+msgid "Generate diff (read-only)"
+msgstr ""
+
+msgid "Download CSV (read-only)"
+msgstr ""
+
+msgid "Comparison result"
+msgstr ""
+
+msgid "LDAP groups"
+msgstr ""
+
+msgid "GLPI groups with DN"
+msgstr ""
+
+msgid "Entity"
+msgstr ""
+
+msgid "No differences. LDAP and GLPI are in sync."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Confidence"
+msgstr ""
+
+msgid "GLPI group"
+msgstr ""
+
+msgid "LDAP cn"
+msgstr ""
+
+msgid "Old path"
+msgstr ""
+
+msgid "New path"
+msgstr ""
+
+msgid "needs manual review; CLI-only"
+msgstr ""
+
+msgid "Apply high-confidence changes (controlled)"
+msgstr ""
+
+msgid "This writes to glpi_groups. Only high-confidence, non-review ADD and RENAME rows will be applied; MOVE and DELETE are ignored. Back up the group table before continuing."
+msgstr ""
+
+msgid "MOVE / DELETE actions are not applied here. Use the CLI command for those."
+msgstr ""
+
+msgid "I have backed up glpi_groups."
+msgstr ""
+
+msgid "to confirm"
+msgstr ""
+
+msgid "Apply ADD / RENAME"
+msgstr ""
+
+msgid "ADD"
+msgstr ""
+
+msgid "RENAME"
+msgstr ""
+
+msgid "MOVE"
+msgstr ""
+
+msgid "DELETE"
+msgstr ""
+
+msgid "MOVE (review)"
+msgstr ""
+
+msgid "DELETE (review)"
+msgstr ""
+
+msgid "high"
+msgstr ""
+
+msgid "medium"
+msgstr ""
+
+msgid "low"
+msgstr ""
+
+msgid "basedn"
+msgstr ""
+
+msgid "Configuration saved."
+msgstr ""
+
+msgid "Confirmation phrase mismatch; nothing was written. Please enter: %s"
+msgstr ""
+
+msgid "Please confirm that glpi_groups has been backed up before continuing; nothing was written."
+msgstr ""
+
+msgid "Applied: ADD %d, RENAME %d; failed %d; skipped %d. Please review group hierarchy."
+msgstr ""
+
+msgid "Operation failed: %s"
+msgstr ""
+
+msgid "Group backup"
+msgstr ""
+
+msgid "Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before MOVE, DELETE or rollback can run."
+msgstr ""
+
+msgid "Fresh backup available"
+msgstr ""
+
+msgid "groups"
+msgstr ""
+
+msgid "seconds ago"
+msgstr ""
+
+msgid "No backup created within the last hour. MOVE, DELETE and rollback are disabled until you create one."
+msgstr ""
+
+msgid "Back up groups now"
+msgstr ""
+
+msgid "Backup history"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Checksum invalid"
+msgstr ""
+
+msgid "Fresh (under 1h)"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Backup created: %s (%d groups, %s). Valid for %d minutes."
+msgstr ""
+
+msgid "Select MOVE/DELETE"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Deselect all"
+msgstr ""
+
+msgid "selected"
+msgstr ""
+
+msgid "Select row"
+msgstr ""
+
+msgid "needs manual review"
+msgstr ""
+
+msgid "Writes glpi_groups. Only high-confidence ADD and RENAME are applied; MOVE/DELETE are handled separately below."
+msgstr ""
+
+msgid "Open ADD / RENAME apply"
+msgstr ""
+
+msgid "Apply selected MOVE / DELETE"
+msgstr ""
+
+msgid "MOVE re-parents groups; DELETE PHYSICALLY removes them from glpi_groups (GLPI core moves any child groups up to the parent of the deleted group). This is IRREVERSIBLE except by restoring a backup. Both require a backup made within the last hour - review each selected row carefully."
+msgstr ""
+
+msgid "Disabled: create a fresh backup first."
+msgstr ""
+
+msgid "I reviewed the selected MOVE/DELETE rows."
+msgstr ""
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was written."
+msgstr ""
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was restored."
+msgstr ""
+
+msgid "Please confirm you reviewed the selected rows; nothing was written."
+msgstr ""
+
+msgid "No rows were selected; nothing was written."
+msgstr ""
+
+msgid "Applied MOVE %d, DELETE(removed) %d; skipped %d, failed %d. DELETE physically removes groups; restore from a backup if needed."
+msgstr ""
+
+msgid "Please confirm you understand that ALL changes after the backup will be reverted; nothing was restored."
+msgstr ""
+
+msgid "The selected backup is invalid or older than one hour; nothing was restored."
+msgstr ""
+
+msgid "Restored glpi_groups from %s: updated %d, inserted %d, removed %d (snapshot rows %d)."
+msgstr ""
+
+msgid "Roll back groups to a backup"
+msgstr ""
+
+msgid "DESTRUCTIVE: restores the entire glpi_groups table to the selected snapshot. ALL changes made after the backup (including LDAP imports and manual edits) will be reverted. There is no undo after this step except another backup."
+msgstr ""
+
+msgid "Backup to restore"
+msgstr ""
+
+msgid "I understand all post-backup changes will be reverted."
+msgstr ""
+
+msgid "Restore glpi_groups from backup"
+msgstr ""
+
+msgid "Disabled: needs config write access and a backup created within the last hour."
+msgstr ""
+
+msgid "Use the Web page to generate a read-only diff, download CSV, back up groups, apply ADD/RENAME and selected MOVE/DELETE, and roll back from a backup. MOVE/DELETE and rollback require a backup made within the last hour."
+msgstr ""
+
+msgid "Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before the rebuild can run."
+msgstr ""
+
+msgid "No backup created within the last hour. The rebuild is disabled until you create one."
+msgstr ""
+
+msgid "Rebuild preview (read-only)"
+msgstr ""
+
+msgid "Flat groups with an LDAP DN will be attached to their parent group. Missing parent levels are created according to the configuration. This preview performs no writes."
+msgstr ""
+
+msgid "Flat groups"
+msgstr ""
+
+msgid "Attached groups"
+msgstr ""
+
+msgid "Will be attached"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Limit (0 = all)"
+msgstr ""
+
+msgid "Refresh preview (read-only)"
+msgstr ""
+
+msgid "Back to configuration"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Path after rebuild"
+msgstr ""
+
+msgid "Attach"
+msgstr ""
+
+msgid "No LDAP DN"
+msgstr ""
+
+msgid "No hierarchy"
+msgstr ""
+
+msgid "Top-level (no parent)"
+msgstr ""
+
+msgid "Top-level: the group sits directly below the LDAP search base, so it has no parent to attach to."
+msgstr ""
+
+msgid "Duplicate groups (native vs plugin-created)"
+msgstr ""
+
+msgid "The rebuild creates shell groups for hierarchy levels. When a same-named group was already imported natively from LDAP, the shell duplicates it: shells hold the hierarchy children but no members, native groups hold the members. Merging re-parents the shell children to the native group and physically deletes the shell. Same-named groups in DIFFERENT LDAP branches are never merged automatically and are listed for manual review."
+msgstr ""
+
+msgid "Name clusters"
+msgstr ""
+
+msgid "Auto-merge eligible pairs"
+msgstr ""
+
+msgid "Shell group (plugin, will be removed)"
+msgstr ""
+
+msgid "Children"
+msgstr ""
+
+msgid "Native group (kept)"
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "Native DN"
+msgstr ""
+
+msgid "Select duplicate pair"
+msgstr ""
+
+msgid "Shell"
+msgstr ""
+
+msgid "Native"
+msgstr ""
+
+msgid "Merging physically deletes the shell groups. It is reversible only by restoring a backup from this page. Review each pair carefully."
+msgstr ""
+
+msgid "I reviewed the selected duplicate pairs and confirm the merge."
+msgstr ""
+
+msgid "Merge selected duplicates"
+msgstr ""
+
+msgid "No auto-merge eligible duplicate pairs."
+msgstr ""
+
+msgid "Manual review (same name, different LDAP branch)"
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "No native group at the same DN path"
+msgstr ""
+
+msgid "Shell without a same-name native group"
+msgstr ""
+
+msgid "Merge would create a cycle"
+msgstr ""
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was merged."
+msgstr ""
+
+msgid "Confirmation phrase mismatch; nothing was merged. Please enter: %s"
+msgstr ""
+
+msgid "Please confirm you reviewed the selected duplicate pairs; nothing was merged."
+msgstr ""
+
+msgid "No duplicate pairs were selected; nothing was merged."
+msgstr ""
+
+msgid "Merged %d duplicate pairs: re-parented %d child groups, removed %d shell groups; skipped %d, failed %d."
+msgstr ""
+
+msgid "No flat groups to backfill. All groups already have a parent."
+msgstr ""
+
+msgid "Execute rebuild (controlled)"
+msgstr ""
+
+msgid "Writes glpi_groups: attaches flat groups to their parent and may create missing parent levels. This does NOT change group members. It is reversible only by restoring a backup from the reconciliation page. Review the preview above first."
+msgstr ""
+
+msgid "Disabled: requires configuration write access."
+msgstr ""
+
+msgid "I reviewed the preview and confirm the rebuild."
+msgstr ""
+
+msgid "Execute rebuild"
+msgstr ""
+
+msgid "Command line equivalent:"
+msgstr ""
+
+msgid "Preview refreshed for %d group(s); no changes were written."
+msgstr ""
+
+msgid "Please confirm you reviewed the preview before continuing; nothing was written."
+msgstr ""
+
+msgid "Rebuild complete: scanned %d, attached %d, skipped %d, failed %d. Review group hierarchy; roll back from the reconciliation page if needed."
+msgstr ""

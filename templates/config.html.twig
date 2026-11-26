@@ -1,0 +1,106 @@
+{#
+ # Full path of organizational structure — configuration page.
+ # @license GPL-3.0-or-later
+ #}
+{% extends "layout/page_without_tabs.html.twig" %}
+
+{% block content_title %}
+  {{ __('Full path of organizational structure', 'fullpathoforganizationalstructure') }}
+{% endblock %}
+
+{% block content_body %}
+  {# Chinese font stack: falls back gracefully on any OS; harmless for Latin text. #}
+  <style>
+    .fpos-pages, .fpos-pages * {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", "Noto Sans CJK SC",
+        "Source Han Sans SC", "WenQuanYi Micro Hei", Roboto, "Helvetica Neue", Arial,
+        sans-serif;
+    }
+  </style>
+  <div class="fpos-pages">
+  {% if message is not null %}
+    <div class="alert alert-success">{{ message }}</div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <p class="text-muted">
+        {{ __('Rebuilds the GLPI group tree from LDAP group DNs so leaf groups display their full organizational path.', 'fullpathoforganizationalstructure') }}
+      </p>
+
+      <form method="post">
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label for="enabled" class="form-label">{{ __('Enabled', 'fullpathoforganizationalstructure') }}</label>
+          <select name="enabled" id="enabled" class="form-select">
+            <option value="1" {% if config.enabled == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
+            <option value="0" {% if config.enabled == '0' %}selected{% endif %}>{{ __('No') }}</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="create_missing_parents" class="form-label">{{ __('Create missing parent groups', 'fullpathoforganizationalstructure') }}</label>
+          <select name="create_missing_parents" id="create_missing_parents" class="form-select">
+            <option value="1" {% if config.create_missing_parents == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
+            <option value="0" {% if config.create_missing_parents == '0' %}selected{% endif %}>{{ __('No') }}</option>
+          </select>
+          <div class="form-text">{{ __('Create structural parent groups for missing LDAP OU levels.', 'fullpathoforganizationalstructure') }}</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="skip_dc_levels" class="form-label">{{ __('Skip dc= levels', 'fullpathoforganizationalstructure') }}</label>
+          <select name="skip_dc_levels" id="skip_dc_levels" class="form-select">
+            <option value="1" {% if config.skip_dc_levels == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
+            <option value="0" {% if config.skip_dc_levels == '0' %}selected{% endif %}>{{ __('No') }}</option>
+          </select>
+          <div class="form-text">{{ __('Exclude domain component (dc) RDNs from the group path.', 'fullpathoforganizationalstructure') }}</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="root_search_base" class="form-label">{{ __('Hierarchy root OU (strip this level and above)', 'fullpathoforganizationalstructure') }}</label>
+          <input type="text" name="root_search_base" id="root_search_base" class="form-control"
+                 value="{{ config.root_search_base|e }}"
+                 placeholder="SHPannatek" />
+          <div class="form-text">{{ __('Enter the directory root OU name (e.g. SHPannatek). That OU and everything above it (dc=...) are excluded; only the OU levels BELOW it form the group path. A full base DN (ou=SHPannatek,dc=example,dc=com) is also accepted as an exact suffix. Leave empty to keep all OU levels.', 'fullpathoforganizationalstructure') }}</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <h3>{{ __('Backfill existing groups', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="text-muted">
+        {{ __('Rebuild the hierarchy for groups already imported from LDAP. The Web page shows a read-only preview first, then requires a fresh backup and explicit confirmation before writing.', 'fullpathoforganizationalstructure') }}
+      </p>
+      <a href="rebuild" class="btn btn-outline-primary">
+        {{ __('Open backfill page', 'fullpathoforganizationalstructure') }}
+      </a>
+      <hr>
+      <p class="text-muted mb-1">{{ __('Command line equivalent (read-only preview / execute):', 'fullpathoforganizationalstructure') }}</p>
+      <pre><code>php bin/console plugins:fullpathoforganizationalstructure:rebuild --dry-run
+php bin/console plugins:fullpathoforganizationalstructure:rebuild</code></pre>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <h3>{{ __('Reconcile with LDAP', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="text-muted">
+        {{ __('Use the Web page to generate a read-only diff, download CSV, back up groups, apply ADD/RENAME and selected MOVE/DELETE, and roll back from a backup. MOVE/DELETE and rollback require a backup made within the last hour.', 'fullpathoforganizationalstructure') }}
+      </p>
+      <a href="reconcile" class="btn btn-primary">
+        {{ __('Open reconciliation page', 'fullpathoforganizationalstructure') }}
+      </a>
+      <hr>
+      <p class="text-muted mb-1">{{ __('Command line (read-only / full apply incl. MOVE, DELETE):', 'fullpathoforganizationalstructure') }}</p>
+      <pre><code>php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1
+php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1 --csv=/tmp/fpos_diff.csv
+php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1 --apply --type=MOVE,DELETE</code></pre>
+    </div>
+  </div>
+  </div>{# /.fpos-pages #}
+{% endblock %}

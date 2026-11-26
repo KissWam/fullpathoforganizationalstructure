@@ -1,0 +1,22 @@
+{
+  "name": "pannatek/fullpathoforganizationalstructure",
+  "description": "Rebuild GLPI group hierarchy from LDAP group DNs to display full organizational paths",
+  "type": "glpi-plugin",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "KISSWAM"
+    }
+  ],
+  "config": {
+    "autoloader-suffix": "PluginFullpathoforganizationalstructure"
+  },
+  "autoload": {
+    "psr-4": {
+      "GlpiPlugin\\Fullpathoforganizationalstructure\\": "src/"
+    }
+  },
+  "require": {
+    "php": ">=8.2"
+  }
+}

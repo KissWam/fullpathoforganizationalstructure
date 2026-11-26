@@ -1,0 +1,472 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: fullpathoforganizationalstructure 0.4.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-18 10:00+0800\n"
+"PO-Revision-Date: 2026-11-18 10:00+0800\n"
+"Last-Translator: KISSWAM\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Full path of organizational structure"
+msgstr "组织架构完整路径"
+
+msgid "Rebuilds the GLPI group tree from LDAP group DNs so leaf groups display their full organizational path."
+msgstr "根据 LDAP 群组 DN 重建 GLPI 群组树，使末级群组显示完整的组织路径。"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Create missing parent groups"
+msgstr "创建缺失的父群组"
+
+msgid "Create structural parent groups for missing LDAP OU levels."
+msgstr "为 LDAP 中缺失的 OU 层级创建结构性父群组。"
+
+msgid "Skip dc= levels"
+msgstr "跳过 dc= 层级"
+
+msgid "Exclude domain component (dc) RDNs from the group path."
+msgstr "从群组路径中排除域组件（dc）RDN。"
+
+msgid "Hierarchy root OU (strip this level and above)"
+msgstr "层级根 OU（剥离本级及以上）"
+
+msgid "Enter the directory root OU name (e.g. SHPannatek). That OU and everything above it (dc=...) are excluded; only the OU levels BELOW it form the group path. A full base DN (ou=SHPannatek,dc=example,dc=com) is also accepted as an exact suffix. Leave empty to keep all OU levels."
+msgstr "填写目录根 OU 名称（如 SHPannatek）。该 OU 及其以上层级（dc=...）将被排除；仅其下的 OU 层级构成群组路径。也接受完整基础 DN（ou=SHPannatek,dc=example,dc=com）作为精确后缀。留空则保留所有 OU 层级。"
+
+msgid "Backfill existing groups"
+msgstr "回填存量群组"
+
+msgid "Rebuild the hierarchy for groups already imported from LDAP. The Web page shows a read-only preview first, then requires a fresh backup and explicit confirmation before writing."
+msgstr "为已从 LDAP 导入的群组重建层级。Web 页面先显示只读预览，写入前必须有新备份并显式确认。"
+
+msgid "Open backfill page"
+msgstr "打开回填页面"
+
+msgid "Command line equivalent (read-only preview / execute):"
+msgstr "命令行等效方式（只读预览 / 执行）："
+
+msgid "Reconcile with LDAP"
+msgstr "与 LDAP 对账"
+
+msgid "Use the Web page to generate a read-only diff, download CSV, and apply high-confidence ADD/RENAME. MOVE/DELETE remain CLI-only."
+msgstr "通过 Web 页面生成只读差异、下载 CSV，并应用高置信度的 ADD/RENAME。MOVE/DELETE 仍需通过命令行处理。"
+
+msgid "Open reconciliation page"
+msgstr "打开对账页面"
+
+msgid "Command line (read-only / full apply incl. MOVE, DELETE):"
+msgstr "命令行（只读 / 完整应用含 MOVE、DELETE）："
+
+msgid "LDAP group reconciliation"
+msgstr "LDAP 群组对账"
+
+msgid "Compare LDAP groups against GLPI. Generating a diff is read-only."
+msgstr "将 LDAP 群组与 GLPI 对比。生成差异为只读操作。"
+
+msgid "LDAP server"
+msgstr "LDAP 服务器"
+
+msgid "Entity id"
+msgstr "实体 ID"
+
+msgid "Generate diff (read-only)"
+msgstr "生成差异（只读）"
+
+msgid "Download CSV (read-only)"
+msgstr "下载 CSV（只读）"
+
+msgid "Comparison result"
+msgstr "对账结果"
+
+msgid "LDAP groups"
+msgstr "LDAP 群组数"
+
+msgid "GLPI groups with DN"
+msgstr "含 DN 的 GLPI 群组数"
+
+msgid "Entity"
+msgstr "实体"
+
+msgid "No differences. LDAP and GLPI are in sync."
+msgstr "无差异。LDAP 与 GLPI 已同步。"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Confidence"
+msgstr "置信度"
+
+msgid "GLPI group"
+msgstr "GLPI 群组"
+
+msgid "LDAP cn"
+msgstr "LDAP cn"
+
+msgid "Old path"
+msgstr "原路径"
+
+msgid "New path"
+msgstr "新路径"
+
+msgid "needs manual review; CLI-only"
+msgstr "需人工复核；仅命令行"
+
+msgid "Apply high-confidence changes (controlled)"
+msgstr "应用高置信度变更（受控）"
+
+msgid "This writes to glpi_groups. Only high-confidence, non-review ADD and RENAME rows will be applied; MOVE and DELETE are ignored. Back up the group table before continuing."
+msgstr "此操作将写入 glpi_groups。仅应用高置信度、无需复核的 ADD 与 RENAME 行；MOVE 与 DELETE 将被忽略。继续前请备份群组表。"
+
+msgid "MOVE / DELETE actions are not applied here. Use the CLI command for those."
+msgstr "此处不应用 MOVE / DELETE 操作。请使用命令行命令处理。"
+
+msgid "I have backed up glpi_groups."
+msgstr "我已备份 glpi_groups。"
+
+msgid "to confirm"
+msgstr "以确认"
+
+msgid "Apply ADD / RENAME"
+msgstr "应用 ADD / RENAME"
+
+msgid "ADD"
+msgstr "新增"
+
+msgid "RENAME"
+msgstr "重命名"
+
+msgid "MOVE"
+msgstr "移动"
+
+msgid "DELETE"
+msgstr "删除"
+
+msgid "MOVE (review)"
+msgstr "移动（待复核）"
+
+msgid "DELETE (review)"
+msgstr "删除（待复核）"
+
+msgid "high"
+msgstr "高"
+
+msgid "medium"
+msgstr "中"
+
+msgid "low"
+msgstr "低"
+
+msgid "basedn"
+msgstr "基准 DN"
+
+msgid "Configuration saved."
+msgstr "配置已保存。"
+
+msgid "Confirmation phrase mismatch; nothing was written. Please enter: %s"
+msgstr "确认短语不匹配，未执行任何写入。请输入：%s"
+
+msgid "Please confirm that glpi_groups has been backed up before continuing; nothing was written."
+msgstr "请先确认已备份 glpi_groups，未执行任何写入。"
+
+msgid "Applied: ADD %d, RENAME %d; failed %d; skipped %d. Please review group hierarchy."
+msgstr "已应用：ADD %d，RENAME %d；失败 %d；跳过 %d。请复核群组层级。"
+
+msgid "Operation failed: %s"
+msgstr "操作失败：%s"
+
+msgid "Group backup"
+msgstr "群组备份"
+
+msgid "Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before MOVE, DELETE or rollback can run."
+msgstr "将整个 glpi_groups 表快照保存到服务器上的私有文件。执行 MOVE、DELETE 或回滚前，必须有 %d 分钟内创建的备份。"
+
+msgid "Fresh backup available"
+msgstr "存在有效备份"
+
+msgid "groups"
+msgstr "个群组"
+
+msgid "seconds ago"
+msgstr "秒前"
+
+msgid "No backup created within the last hour. MOVE, DELETE and rollback are disabled until you create one."
+msgstr "一小时内没有备份。创建备份前，MOVE、DELETE 和回滚均被禁用。"
+
+msgid "Back up groups now"
+msgstr "立即备份群组"
+
+msgid "Backup history"
+msgstr "备份历史"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Created"
+msgstr "创建时间"
+
+msgid "Groups"
+msgstr "群组数"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Checksum invalid"
+msgstr "校验和不匹配"
+
+msgid "Fresh (under 1h)"
+msgstr "有效（1小时内）"
+
+msgid "Expired"
+msgstr "已过期"
+
+msgid "Backup created: %s (%d groups, %s). Valid for %d minutes."
+msgstr "备份已创建：%s（%d 个群组，%s）。有效期 %d 分钟。"
+
+msgid "Select MOVE/DELETE"
+msgstr "选择 MOVE/DELETE"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Deselect all"
+msgstr "取消全选"
+
+msgid "selected"
+msgstr "已选择"
+
+msgid "Select row"
+msgstr "选择此行"
+
+msgid "needs manual review"
+msgstr "需人工复核"
+
+msgid "Writes glpi_groups. Only high-confidence ADD and RENAME are applied; MOVE/DELETE are handled separately below."
+msgstr "将写入 glpi_groups。仅应用高置信度的 ADD 与 RENAME；MOVE/DELETE 在下方单独处理。"
+
+msgid "Open ADD / RENAME apply"
+msgstr "打开 ADD / RENAME 应用"
+
+msgid "Apply selected MOVE / DELETE"
+msgstr "应用所选 MOVE / DELETE"
+
+msgid "MOVE re-parents groups; DELETE PHYSICALLY removes them from glpi_groups (GLPI core moves any child groups up to the parent of the deleted group). This is IRREVERSIBLE except by restoring a backup. Both require a backup made within the last hour - review each selected row carefully."
+msgstr "MOVE 会重新挂接群组父级；DELETE 会物理删除 glpi_groups 中的群组（GLPI 核心会把其子组上移到被删群组的父级）。此操作不可逆，只能通过恢复备份撤销。两者都需要一小时内的备份——请仔细复核每一条勾选的行。"
+
+msgid "Disabled: create a fresh backup first."
+msgstr "已禁用：请先创建新备份。"
+
+msgid "I reviewed the selected MOVE/DELETE rows."
+msgstr "我已复核所选的 MOVE/DELETE 行。"
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was written."
+msgstr "一小时内没有备份。请先点击“立即备份群组”；未写入任何内容。"
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was restored."
+msgstr "一小时内没有备份。请先点击“立即备份群组”；未恢复任何内容。"
+
+msgid "Please confirm you reviewed the selected rows; nothing was written."
+msgstr "请确认已复核所选行；未写入任何内容。"
+
+msgid "No rows were selected; nothing was written."
+msgstr "未选择任何行；未写入任何内容。"
+
+msgid "Applied MOVE %d, DELETE(removed) %d; skipped %d, failed %d. DELETE physically removes groups; restore from a backup if needed."
+msgstr "已应用 MOVE %d，DELETE（已物理删除）%d；跳过 %d，失败 %d。DELETE 为物理删除，如需恢复请从备份回滚。"
+
+msgid "Please confirm you understand that ALL changes after the backup will be reverted; nothing was restored."
+msgstr "请确认你已知悉备份后的所有变更都将被还原；未恢复任何内容。"
+
+msgid "The selected backup is invalid or older than one hour; nothing was restored."
+msgstr "所选备份无效或已超过一小时；未恢复任何内容。"
+
+msgid "Restored glpi_groups from %s: updated %d, inserted %d, removed %d (snapshot rows %d)."
+msgstr "已从 %s 恢复 glpi_groups：更新 %d，插入 %d，删除 %d（快照行数 %d）。"
+
+msgid "Roll back groups to a backup"
+msgstr "从备份回滚群组"
+
+msgid "DESTRUCTIVE: restores the entire glpi_groups table to the selected snapshot. ALL changes made after the backup (including LDAP imports and manual edits) will be reverted. There is no undo after this step except another backup."
+msgstr "危险操作：将整个 glpi_groups 表恢复到所选快照。备份之后的所有变更（包括 LDAP 导入和人工修改）都将被还原。此步骤之后无法撤销，除非另有备份。"
+
+msgid "Backup to restore"
+msgstr "要恢复的备份"
+
+msgid "I understand all post-backup changes will be reverted."
+msgstr "我已知悉备份后的所有变更都将被还原。"
+
+msgid "Restore glpi_groups from backup"
+msgstr "从备份恢复 glpi_groups"
+
+msgid "Disabled: needs config write access and a backup created within the last hour."
+msgstr "已禁用：需要配置写权限和一小时内的备份。"
+
+msgid "Use the Web page to generate a read-only diff, download CSV, back up groups, apply ADD/RENAME and selected MOVE/DELETE, and roll back from a backup. MOVE/DELETE and rollback require a backup made within the last hour."
+msgstr "通过 Web 页面生成只读差异、下载 CSV、备份群组、应用 ADD/RENAME 和所选 MOVE/DELETE，并从备份回滚。MOVE/DELETE 和回滚需要一小时内的备份。"
+
+msgid "Snapshot the entire glpi_groups table to a private file on the server. A backup created within the last %d minutes is REQUIRED before the rebuild can run."
+msgstr "将整个 glpi_groups 表快照保存到服务器上的私有文件。执行回填前，必须有 %d 分钟内创建的备份。"
+
+msgid "No backup created within the last hour. The rebuild is disabled until you create one."
+msgstr "一小时内没有备份。创建备份前，回填功能被禁用。"
+
+msgid "Rebuild preview (read-only)"
+msgstr "回填预览（只读）"
+
+msgid "Flat groups with an LDAP DN will be attached to their parent group. Missing parent levels are created according to the configuration. This preview performs no writes."
+msgstr "含 LDAP DN 的平铺群组将被挂接到父群组。缺失的父级会按配置创建。此预览不执行任何写入。"
+
+msgid "Flat groups"
+msgstr "平铺群组"
+
+msgid "Attached groups"
+msgstr "已挂接群组"
+
+msgid "Will be attached"
+msgstr "将被挂接"
+
+msgid "Skipped"
+msgstr "已跳过"
+
+msgid "Limit (0 = all)"
+msgstr "数量上限（0 = 全部）"
+
+msgid "Refresh preview (read-only)"
+msgstr "刷新预览（只读）"
+
+msgid "Back to configuration"
+msgstr "返回配置"
+
+msgid "Group"
+msgstr "群组"
+
+msgid "Path after rebuild"
+msgstr "回填后路径"
+
+msgid "Attach"
+msgstr "将挂接"
+
+msgid "No LDAP DN"
+msgstr "无 LDAP DN"
+
+msgid "No hierarchy"
+msgstr "无层级"
+
+msgid "Top-level (no parent)"
+msgstr "顶级（无父级）"
+
+msgid "Top-level: the group sits directly below the LDAP search base, so it has no parent to attach to."
+msgstr "顶级：该组直接位于 LDAP 搜索根之下，没有可挂接的父级。"
+
+msgid "Duplicate groups (native vs plugin-created)"
+msgstr "重复组（原生导入 vs 插件创建）"
+
+msgid "The rebuild creates shell groups for hierarchy levels. When a same-named group was already imported natively from LDAP, the shell duplicates it: shells hold the hierarchy children but no members, native groups hold the members. Merging re-parents the shell children to the native group and physically deletes the shell. Same-named groups in DIFFERENT LDAP branches are never merged automatically and are listed for manual review."
+msgstr "回填会为各层级创建骨架组。当 LDAP 原生导入已存在同名组时就会产生重复：骨架组只挂层级子组、没有成员，原生组持有成员。合并会把骨架组的子组转挂到原生组，并物理删除骨架组。位于不同 LDAP 分支的同名组绝不自动合并，仅列出供人工判断。"
+
+msgid "Name clusters"
+msgstr "重名簇"
+
+msgid "Auto-merge eligible pairs"
+msgstr "可自动合并对数"
+
+msgid "Shell group (plugin, will be removed)"
+msgstr "骨架组（插件创建，将被删除）"
+
+msgid "Children"
+msgstr "子组数"
+
+msgid "Native group (kept)"
+msgstr "保留的原生组"
+
+msgid "Members"
+msgstr "成员数"
+
+msgid "Native DN"
+msgstr "原生组 DN"
+
+msgid "Select duplicate pair"
+msgstr "选择此重复对"
+
+msgid "Shell"
+msgstr "骨架"
+
+msgid "Native"
+msgstr "原生"
+
+msgid "Merging physically deletes the shell groups. It is reversible only by restoring a backup from this page. Review each pair carefully."
+msgstr "合并会物理删除骨架组。只能通过本页的备份回滚撤销。请逐对仔细复核。"
+
+msgid "I reviewed the selected duplicate pairs and confirm the merge."
+msgstr "我已复核所选重复对，确认执行合并。"
+
+msgid "Merge selected duplicates"
+msgstr "合并所选重复组"
+
+msgid "No auto-merge eligible duplicate pairs."
+msgstr "没有可自动合并的重复对。"
+
+msgid "Manual review (same name, different LDAP branch)"
+msgstr "需人工判断（同名但位于不同 LDAP 分支）"
+
+msgid "Reason"
+msgstr "原因"
+
+msgid "No native group at the same DN path"
+msgstr "同一 DN 路径上没有原生组"
+
+msgid "Shell without a same-name native group"
+msgstr "骨架组没有同名的原生组"
+
+msgid "Merge would create a cycle"
+msgstr "合并会造成循环层级"
+
+msgid "No backup created within the last hour. Click \"Back up groups\" first; nothing was merged."
+msgstr "一小时内没有备份。请先点击「立即备份群组」；未写入任何数据。"
+
+msgid "Confirmation phrase mismatch; nothing was merged. Please enter: %s"
+msgstr "确认短语不匹配；未写入任何数据。请输入：%s"
+
+msgid "Please confirm you reviewed the selected duplicate pairs; nothing was merged."
+msgstr "请确认已复核所选重复对；未写入任何数据。"
+
+msgid "No duplicate pairs were selected; nothing was merged."
+msgstr "未选择任何重复对；未写入任何数据。"
+
+msgid "Merged %d duplicate pairs: re-parented %d child groups, removed %d shell groups; skipped %d, failed %d."
+msgstr "已合并 %d 对重复组：转挂子组 %d 个，删除骨架组 %d 个；跳过 %d，失败 %d。"
+
+msgid "No flat groups to backfill. All groups already have a parent."
+msgstr "没有需要回填的平铺群组。所有群组均已挂接父级。"
+
+msgid "Execute rebuild (controlled)"
+msgstr "执行回填（受控）"
+
+msgid "Writes glpi_groups: attaches flat groups to their parent and may create missing parent levels. This does NOT change group members. It is reversible only by restoring a backup from the reconciliation page. Review the preview above first."
+msgstr "将写入 glpi_groups：把平铺群组挂接到父级，并可能创建缺失的父级。此操作不会改变群组成员。只能通过在对账页恢复备份来撤销。请先复核上方预览。"
+
+msgid "Disabled: requires configuration write access."
+msgstr "已禁用：需要配置写权限。"
+
+msgid "I reviewed the preview and confirm the rebuild."
+msgstr "我已复核预览并确认执行回填。"
+
+msgid "Execute rebuild"
+msgstr "执行回填"
+
+msgid "Command line equivalent:"
+msgstr "命令行等效方式："
+
+msgid "Preview refreshed for %d group(s); no changes were written."
+msgstr "已刷新 %d 个群组的预览；未写入任何变更。"
+
+msgid "Please confirm you reviewed the preview before continuing; nothing was written."
+msgstr "请确认已复核预览；未写入任何内容。"
+
+msgid "Rebuild complete: scanned %d, attached %d, skipped %d, failed %d. Review group hierarchy; roll back from the reconciliation page if needed."
+msgstr "回填完成：扫描 %d，挂接 %d，跳过 %d，失败 %d。请复核群组层级；如需撤销，请到对账页从备份回滚。"
