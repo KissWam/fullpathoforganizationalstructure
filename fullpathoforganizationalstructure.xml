@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <name>Full path of organizational structure</name>
+  <key>fullpathoforganizationalstructure</key>
+  <state>stable</state>
+  <logo>https://raw.githubusercontent.com/KissWam/fullpathoforganizationalstructure/main/fullpathoforganizationalstructure.png</logo>
+
+  <description>
+    <short>
+      <en>Rebuild GLPI group hierarchy from LDAP DN to show full organization paths</en>
+      <zh_CN>从 LDAP DN 重建群组层级，显示完整组织路径</zh_CN>
+    </short>
+    <long>
+      <en>GLPI core supports group trees, but AuthLDAP::ldapImportGroup() writes only ldap_group_dn and leaves groups_id empty, so imported LDAP groups are flattened at the top level with no visible hierarchy. This plugin parses the OU chain from the DN on pre_item_add, find-or-creates each parent as a native GLPI Group, injects groups_id, and lets CommonTreeDropdown compute level and completename automatically. Dropdowns and lists then show paths such as "HQ &gt; R&amp;D Center &gt; Network Team".</en>
+      <zh_CN>GLPI 内核支持群组树，但 AuthLDAP::ldapImportGroup() 只写 ldap_group_dn、不写 groups_id，导致导入的 LDAP 群组全部平铺顶层、看不到层级。本插件在 pre_item_add 时解析 DN 的 OU 链，逐级 find-or-create 父组（原生 Group），注入 groups_id，由 CommonTreeDropdown 自动计算 level 与 completename。下拉框与列表随即显示类似"总部 &gt; 研发中心 &gt; 网络组"的完整路径。</zh_CN>
+    </long>
+  </description>
+
+  <homepage>https://github.com/KissWam/fullpathoforganizationalstructure</homepage>
+  <download>https://github.com/KissWam/fullpathoforganizationalstructure/releases</download>
+  <issues>https://github.com/KissWam/fullpathoforganizationalstructure/issues</issues>
+  <readme>https://raw.githubusercontent.com/KissWam/fullpathoforganizationalstructure/main/README.md</readme>
+  <changelog>https://raw.githubusercontent.com/KissWam/fullpathoforganizationalstructure/main/CHANGELOG.md</changelog>
+
+  <authors>
+    <author>KISSWAM</author>
+  </authors>
+
+  <versions>
+    <version>
+      <num>0.3.0</num>
+      <compatibility>~11.0.0 || ~12.0.0</compatibility>
+      <download_url>https://github.com/KissWam/fullpathoforganizationalstructure/releases/download/v0.3.0/fullpathoforganizationalstructure-0.3.0.zip</download_url>
+    </version>
+  </versions>
+
+  <langs>
+    <lang>en_GB</lang>
+    <lang>zh_CN</lang>
+  </langs>
+
+  <license>GPL-3.0-or-later</license>
+
+  <tags>
+    <en>
+      <tag>ldap</tag>
+      <tag>groups</tag>
+      <tag>organization</tag>
+      <tag>hierarchy</tag>
+    </en>
+  </tags>
+
+  <screenshots>
+    <screenshot>https://raw.githubusercontent.com/KissWam/fullpathoforganizationalstructure/main/fullpathoforganizationalstructure.png</screenshot>
+  </screenshots>
+</root>
