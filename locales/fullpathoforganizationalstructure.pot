@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: fullpathoforganizationalstructure 0.4.0\n"
+"Project-Id-Version: fullpathoforganizationalstructure 0.7.0\n"
 "POT-Creation-Date: 2026-11-18 10:00+0800\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -463,4 +463,85 @@ msgid "Please confirm you reviewed the preview before continuing; nothing was wr
 msgstr ""
 
 msgid "Rebuild complete: scanned %d, attached %d, skipped %d, failed %d. Review group hierarchy; roll back from the reconciliation page if needed."
+msgstr ""
+
+msgid "LDAP group governance overview"
+msgstr ""
+
+msgid "Open governance page"
+msgstr ""
+
+msgid "Three independent plugins form one chain: group hierarchy from LDAP DNs, user default group, then asset group. This page is read-only and links to each plugin settings page."
+msgstr ""
+
+msgid "Plugin is not active."
+msgstr ""
+
+msgid "Coordination policy"
+msgstr ""
+
+msgid "Default group selection strategy"
+msgstr ""
+
+msgid "Respect groups_id lock"
+msgstr ""
+
+msgid "Protected custody group IDs"
+msgstr ""
+
+msgid "Strategy diff preview (read-only)"
+msgstr ""
+
+msgid "LDAP users whose default group differs between dynamic-first and deepest-first selection. No stock data is modified on this page."
+msgstr ""
+
+msgid "Users with differing result"
+msgstr ""
+
+msgid "User ID"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Current default group"
+msgstr ""
+
+msgid "Configuration guide"
+msgstr ""
+
+msgid "Scope"
+msgstr ""
+
+msgid "Governance chain"
+msgstr ""
+
+msgid "Injects the missing parent groups_id BEFORE a new GLPI group is stored, so CommonTreeDropdown computes level and completename from the LDAP DN. It only hooks pre_item_add on Group: it never changes group members, user default groups, or asset groups. Existing flat groups require the backfill page below."
+msgstr ""
+
+msgid "Settings take effect immediately; no plugin deactivation or reinstall is required."
+msgstr ""
+
+msgid "Whether to inject the parent group when a new group is added. Disable only if the hierarchy is managed manually; existing groups are not modified."
+msgstr ""
+
+msgid "Recommended: Yes. Creates placeholder parent groups with no members so the leaf keeps its correct depth; run duplicate merge after native groups are imported."
+msgstr ""
+
+msgid "Recommended: Yes, so paths start at the OU level (e.g. SHPannatek / Department / Team) instead of domain components."
+msgstr ""
+
+msgid "Default: empty. Changes apply only to newly added groups; use the backfill page below to rebuild existing paths (backup required)."
+msgstr ""
+
+msgid "Coordination and troubleshooting"
+msgstr ""
+
+msgid "The level and completename maintained here are consumed by LDAP Default Group when selection_strategy is deepest_first. Rebuild the hierarchy before switching to that strategy."
+msgstr ""
+
+msgid "All write actions (backfill, reconciliation, duplicate merge) require config:UPDATE, a CSRF token, and a backup created within the last hour. See the operation guide for rollback."
+msgstr ""
+
+msgid "Settings are stored under context plugin:fullpathoforganizationalstructure in glpi_configs; this page requires config:READ."
 msgstr ""

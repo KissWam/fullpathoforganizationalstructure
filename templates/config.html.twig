@@ -17,6 +17,24 @@
         "Source Han Sans SC", "WenQuanYi Micro Hei", Roboto, "Helvetica Neue", Arial,
         sans-serif;
     }
+    .ldapgov-guide {
+      background: var(--tblr-bg-surface-secondary, transparent);
+      border: 1px solid var(--tblr-border-color, #d8dee4);
+      border-radius: .375rem;
+      padding: .75rem 1rem;
+      color: var(--tblr-body-color, #1d1d1f);
+    }
+    .ldapgov-guide strong, .ldapgov-guide b { color: var(--tblr-body-color, #1d1d1f); }
+    .ldapgov-help, .ldapgov-help li, .ldapgov-help p, .ldapgov-form .form-text {
+      color: var(--tblr-body-color, #1d1d1f);
+      opacity: .85;
+    }
+    .ldapgov-form code, .ldapgov-guide code, .ldapgov-help code {
+      color: var(--tblr-body-color, #1d1d1f);
+      background: color-mix(in srgb, var(--tblr-body-color, #1d1d1f) 12%, transparent);
+      padding: .05rem .25rem;
+      border-radius: .2rem;
+    }
   </style>
   <div class="fpos-pages">
   {% if message is not null %}
@@ -25,11 +43,28 @@
 
   <div class="card">
     <div class="card-body">
-      <p class="text-muted">
+      <h3 class="card-title">{{ __('Configuration guide', 'fullpathoforganizationalstructure') }}</h3>
+      <p class="ldapgov-help">
         {{ __('Rebuilds the GLPI group tree from LDAP group DNs so leaf groups display their full organizational path.', 'fullpathoforganizationalstructure') }}
       </p>
+      <div class="ldapgov-guide mb-3">
+        <strong>{{ __('Scope', 'fullpathoforganizationalstructure') }}：</strong>
+        {{ __('Injects the missing parent groups_id BEFORE a new GLPI group is stored, so CommonTreeDropdown computes level and completename from the LDAP DN. It only hooks pre_item_add on Group: it never changes group members, user default groups, or asset groups. Existing flat groups require the backfill page below.', 'fullpathoforganizationalstructure') }}
+      </div>
+      <div class="ldapgov-guide mb-3">
+        <strong>{{ __('Governance chain', 'fullpathoforganizationalstructure') }}：</strong>
+        Full path of organizational structure (glpi_groups)
+        &rarr; LDAP Default Group (glpi_users.groups_id)
+        &rarr; Auto Group from User (asset groups_id)。
+        {{ __('Settings take effect immediately; no plugin deactivation or reinstall is required.', 'fullpathoforganizationalstructure') }}
+      </div>
+      <p>
+        <a href="governance" class="btn btn-outline-primary btn-sm">
+          {{ __('Open governance page', 'fullpathoforganizationalstructure') }}
+        </a>
+      </p>
 
-      <form method="post">
+      <form method="post" class="ldapgov-form">
         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="enabled" class="form-label">{{ __('Enabled', 'fullpathoforganizationalstructure') }}</label>
@@ -37,6 +72,7 @@
             <option value="1" {% if config.enabled == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
             <option value="0" {% if config.enabled == '0' %}selected{% endif %}>{{ __('No') }}</option>
           </select>
+          <div class="form-text ldapgov-help">{{ __('Whether to inject the parent group when a new group is added. Disable only if the hierarchy is managed manually; existing groups are not modified.', 'fullpathoforganizationalstructure') }}</div>
         </div>
 
         <div class="mb-3">
@@ -45,7 +81,7 @@
             <option value="1" {% if config.create_missing_parents == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
             <option value="0" {% if config.create_missing_parents == '0' %}selected{% endif %}>{{ __('No') }}</option>
           </select>
-          <div class="form-text">{{ __('Create structural parent groups for missing LDAP OU levels.', 'fullpathoforganizationalstructure') }}</div>
+          <div class="form-text ldapgov-help">{{ __('Create structural parent groups for missing LDAP OU levels.', 'fullpathoforganizationalstructure') }} {{ __('Recommended: Yes. Creates placeholder parent groups with no members so the leaf keeps its correct depth; run duplicate merge after native groups are imported.', 'fullpathoforganizationalstructure') }}</div>
         </div>
 
         <div class="mb-3">
@@ -54,7 +90,7 @@
             <option value="1" {% if config.skip_dc_levels == '1' %}selected{% endif %}>{{ __('Yes') }}</option>
             <option value="0" {% if config.skip_dc_levels == '0' %}selected{% endif %}>{{ __('No') }}</option>
           </select>
-          <div class="form-text">{{ __('Exclude domain component (dc) RDNs from the group path.', 'fullpathoforganizationalstructure') }}</div>
+          <div class="form-text ldapgov-help">{{ __('Exclude domain component (dc) RDNs from the group path.', 'fullpathoforganizationalstructure') }} {{ __('Recommended: Yes, so paths start at the OU level (e.g. SHPannatek / Department / Team) instead of domain components.', 'fullpathoforganizationalstructure') }}</div>
         </div>
 
         <div class="mb-3">
@@ -62,7 +98,8 @@
           <input type="text" name="root_search_base" id="root_search_base" class="form-control"
                  value="{{ config.root_search_base|e }}"
                  placeholder="SHPannatek" />
-          <div class="form-text">{{ __('Enter the directory root OU name (e.g. SHPannatek). That OU and everything above it (dc=...) are excluded; only the OU levels BELOW it form the group path. A full base DN (ou=SHPannatek,dc=example,dc=com) is also accepted as an exact suffix. Leave empty to keep all OU levels.', 'fullpathoforganizationalstructure') }}</div>
+          <div class="form-text ldapgov-help">{{ __('Enter the directory root OU name (e.g. SHPannatek). That OU and everything above it (dc=...) are excluded; only the OU levels BELOW it form the group path. A full base DN (ou=SHPannatek,dc=example,dc=com) is also accepted as an exact suffix. Leave empty to keep all OU levels.', 'fullpathoforganizationalstructure') }}</div>
+          <div class="form-text ldapgov-help">{{ __('Default: empty. Changes apply only to newly added groups; use the backfill page below to rebuild existing paths (backup required).', 'fullpathoforganizationalstructure') }}</div>
         </div>
 
         <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
@@ -72,15 +109,26 @@
 
   <div class="card mt-3">
     <div class="card-body">
+      <h3>{{ __('Coordination and troubleshooting', 'fullpathoforganizationalstructure') }}</h3>
+      <ul class="small ldapgov-help mb-0">
+        <li>{{ __('The level and completename maintained here are consumed by LDAP Default Group when selection_strategy is deepest_first. Rebuild the hierarchy before switching to that strategy.', 'fullpathoforganizationalstructure') }}</li>
+        <li>{{ __('All write actions (backfill, reconciliation, duplicate merge) require config:UPDATE, a CSRF token, and a backup created within the last hour. See the operation guide for rollback.', 'fullpathoforganizationalstructure') }}</li>
+        <li>{{ __('Settings are stored under context plugin:fullpathoforganizationalstructure in glpi_configs; this page requires config:READ.', 'fullpathoforganizationalstructure') }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
       <h3>{{ __('Backfill existing groups', 'fullpathoforganizationalstructure') }}</h3>
-      <p class="text-muted">
+      <p class="ldapgov-help">
         {{ __('Rebuild the hierarchy for groups already imported from LDAP. The Web page shows a read-only preview first, then requires a fresh backup and explicit confirmation before writing.', 'fullpathoforganizationalstructure') }}
       </p>
       <a href="rebuild" class="btn btn-outline-primary">
         {{ __('Open backfill page', 'fullpathoforganizationalstructure') }}
       </a>
       <hr>
-      <p class="text-muted mb-1">{{ __('Command line equivalent (read-only preview / execute):', 'fullpathoforganizationalstructure') }}</p>
+      <p class="ldapgov-help mb-1">{{ __('Command line equivalent (read-only preview / execute):', 'fullpathoforganizationalstructure') }}</p>
       <pre><code>php bin/console plugins:fullpathoforganizationalstructure:rebuild --dry-run
 php bin/console plugins:fullpathoforganizationalstructure:rebuild</code></pre>
     </div>
@@ -89,14 +137,14 @@ php bin/console plugins:fullpathoforganizationalstructure:rebuild</code></pre>
   <div class="card mt-3">
     <div class="card-body">
       <h3>{{ __('Reconcile with LDAP', 'fullpathoforganizationalstructure') }}</h3>
-      <p class="text-muted">
+      <p class="ldapgov-help">
         {{ __('Use the Web page to generate a read-only diff, download CSV, back up groups, apply ADD/RENAME and selected MOVE/DELETE, and roll back from a backup. MOVE/DELETE and rollback require a backup made within the last hour.', 'fullpathoforganizationalstructure') }}
       </p>
       <a href="reconcile" class="btn btn-primary">
         {{ __('Open reconciliation page', 'fullpathoforganizationalstructure') }}
       </a>
       <hr>
-      <p class="text-muted mb-1">{{ __('Command line (read-only / full apply incl. MOVE, DELETE):', 'fullpathoforganizationalstructure') }}</p>
+      <p class="ldapgov-help mb-1">{{ __('Command line (read-only / full apply incl. MOVE, DELETE):', 'fullpathoforganizationalstructure') }}</p>
       <pre><code>php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1
 php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1 --csv=/tmp/fpos_diff.csv
 php bin/console plugins:fullpathoforganizationalstructure:reconcile --auth=1 --apply --type=MOVE,DELETE</code></pre>

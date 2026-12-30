@@ -14,7 +14,7 @@
  * ---------------------------------------------------------------------
  */
 
-define('FPOS_VERSION', '0.3.0');
+define('FPOS_VERSION', '0.7.0');
 define('FPOS_MIN_GLPI', '11.0.0');
 // 'max' is exclusive in GLPI: GLPI_VERSION < max. 12.0 must be written 12.0.99.
 define('FPOS_MAX_GLPI', '12.0.99');

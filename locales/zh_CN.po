@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: fullpathoforganizationalstructure 0.4.0\n"
+"Project-Id-Version: fullpathoforganizationalstructure 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-18 10:00+0800\n"
 "PO-Revision-Date: 2026-11-18 10:00+0800\n"
@@ -470,3 +470,84 @@ msgstr "请确认已复核预览；未写入任何内容。"
 
 msgid "Rebuild complete: scanned %d, attached %d, skipped %d, failed %d. Review group hierarchy; roll back from the reconciliation page if needed."
 msgstr "回填完成：扫描 %d，挂接 %d，跳过 %d，失败 %d。请复核群组层级；如需撤销，请到对账页从备份回滚。"
+
+msgid "LDAP group governance overview"
+msgstr "LDAP 用户与群组治理总览"
+
+msgid "Open governance page"
+msgstr "打开治理总览"
+
+msgid "Three independent plugins form one chain: group hierarchy from LDAP DNs, user default group, then asset group. This page is read-only and links to each plugin settings page."
+msgstr "三款独立插件构成一条治理链：LDAP DN → 群组层级树 → 用户默认分组 → 资产群组。本页只读，并提供各插件配置页入口。"
+
+msgid "Plugin is not active."
+msgstr "插件未启用。"
+
+msgid "Coordination policy"
+msgstr "协同策略"
+
+msgid "Default group selection strategy"
+msgstr "默认分组选择策略"
+
+msgid "Respect groups_id lock"
+msgstr "尊重 groups_id 字段锁"
+
+msgid "Protected custody group IDs"
+msgstr "受保护保管群组 ID"
+
+msgid "Strategy diff preview (read-only)"
+msgstr "策略差异只读预览"
+
+msgid "LDAP users whose default group differs between dynamic-first and deepest-first selection. No stock data is modified on this page."
+msgstr "按「动态优先」与「末级优先」选出不同默认分组的 LDAP 用户。本页不修改任何存量数据。"
+
+msgid "Users with differing result"
+msgstr "结果存在差异的用户数"
+
+msgid "User ID"
+msgstr "用户 ID"
+
+msgid "Account"
+msgstr "账号"
+
+msgid "Current default group"
+msgstr "当前默认分组"
+
+msgid "Configuration guide"
+msgstr "配置说明"
+
+msgid "Scope"
+msgstr "作用范围"
+
+msgid "Governance chain"
+msgstr "治理链路"
+
+msgid "Injects the missing parent groups_id BEFORE a new GLPI group is stored, so CommonTreeDropdown computes level and completename from the LDAP DN. It only hooks pre_item_add on Group: it never changes group members, user default groups, or asset groups. Existing flat groups require the backfill page below."
+msgstr "在 GLPI 新群组落库前注入缺失的父级 groups_id，由 CommonTreeDropdown 按 LDAP DN 自动计算 level 与 completename（组织全路径）。仅挂钩 Group 的 pre_item_add：不修改群组成员、用户默认分组或资产群组。已导入的平铺群组请使用下方「存量回填」页。"
+
+msgid "Settings take effect immediately; no plugin deactivation or reinstall is required."
+msgstr "设置保存后立即生效，无需停用或重装插件。"
+
+msgid "Whether to inject the parent group when a new group is added. Disable only if the hierarchy is managed manually; existing groups are not modified."
+msgstr "新增群组时是否自动注入父级群组。仅当完全手工维护层级时关闭；不会改动已存在的群组。"
+
+msgid "Recommended: Yes. Creates placeholder parent groups with no members so the leaf keeps its correct depth; run duplicate merge after native groups are imported."
+msgstr "建议选「是」：创建不含成员的占位父级，使末级群组保持正确层级深度；后续导入原生群组后可运行重名合并清理占位。"
+
+msgid "Recommended: Yes, so paths start at the OU level (e.g. SHPannatek / Department / Team) instead of domain components."
+msgstr "建议选「是」：路径从 OU 层开始（例如 SHPannatek / 部门 / 工作组），不显示域组件。"
+
+msgid "Default: empty. Changes apply only to newly added groups; use the backfill page below to rebuild existing paths (backup required)."
+msgstr "默认为空。修改仅影响新加入的群组；如需重建存量路径请使用下方回填页（需先备份）。"
+
+msgid "Coordination and troubleshooting"
+msgstr "协同与排障要点"
+
+msgid "The level and completename maintained here are consumed by LDAP Default Group when selection_strategy is deepest_first. Rebuild the hierarchy before switching to that strategy."
+msgstr "本插件维护的 level/completename 供 LDAP Default Group 的「组织层级末级优先」策略使用；切换该策略前请先完成层级回填。"
+
+msgid "All write actions (backfill, reconciliation, duplicate merge) require config:UPDATE, a CSRF token, and a backup created within the last hour. See the operation guide for rollback."
+msgstr "所有写入操作（回填、对账、重名合并）均需 config:UPDATE 权限、CSRF 令牌及 1 小时内的备份；回滚方式见操作指南。"
+
+msgid "Settings are stored under context plugin:fullpathoforganizationalstructure in glpi_configs; this page requires config:READ."
+msgstr "配置保存在 glpi_configs 的 plugin:fullpathoforganizationalstructure 上下文中；本页仅需 config:READ 权限。"

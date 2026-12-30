@@ -21,7 +21,7 @@ import struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCALES = os.path.join(os.path.dirname(HERE), "locales")
 DOMAIN = "fullpathoforganizationalstructure"
-VERSION = "0.4.0"
+VERSION = "0.7.0"
 
 # msgid (English source string) -> Chinese translation.
 # Keep msgids byte-identical to the __('...', domain) calls in controllers/templates.
@@ -227,6 +227,48 @@ MESSAGES = {
     "Please confirm you reviewed the preview before continuing; nothing was written.": "请确认已复核预览；未写入任何内容。",
     "Rebuild complete: scanned %d, attached %d, skipped %d, failed %d. Review group hierarchy; roll back from the reconciliation page if needed.":
         "回填完成：扫描 %d，挂接 %d，跳过 %d，失败 %d。请复核群组层级；如需撤销，请到对账页从备份回滚。",
+
+    # ---- governance.html.twig / config.html.twig ----
+    "LDAP group governance overview": "LDAP 用户与群组治理总览",
+    "Open governance page": "打开治理总览",
+    "Three independent plugins form one chain: group hierarchy from LDAP DNs, user default group, then asset group. This page is read-only and links to each plugin settings page.":
+        "三款独立插件构成一条治理链：LDAP DN → 群组层级树 → 用户默认分组 → 资产群组。本页只读，并提供各插件配置页入口。",
+    "Plugin is not active.": "插件未启用。",
+    "Coordination policy": "协同策略",
+    "Default group selection strategy": "默认分组选择策略",
+    "Respect groups_id lock": "尊重 groups_id 字段锁",
+    "Protected custody group IDs": "受保护保管群组 ID",
+    "Strategy diff preview (read-only)": "策略差异只读预览",
+    "LDAP users whose default group differs between dynamic-first and deepest-first selection. No stock data is modified on this page.":
+        "按「动态优先」与「末级优先」选出不同默认分组的 LDAP 用户。本页不修改任何存量数据。",
+    "Users with differing result": "结果存在差异的用户数",
+    "User ID": "用户 ID",
+    "Account": "账号",
+    "Current default group": "当前默认分组",
+
+    # ---- config.html.twig guide (v0.7.0) ----
+    "Configuration guide": "配置说明",
+    "Scope": "作用范围",
+    "Governance chain": "治理链路",
+    "Injects the missing parent groups_id BEFORE a new GLPI group is stored, so CommonTreeDropdown computes level and completename from the LDAP DN. It only hooks pre_item_add on Group: it never changes group members, user default groups, or asset groups. Existing flat groups require the backfill page below.":
+        "在 GLPI 新群组落库前注入缺失的父级 groups_id，由 CommonTreeDropdown 按 LDAP DN 自动计算 level 与 completename（组织全路径）。仅挂钩 Group 的 pre_item_add：不修改群组成员、用户默认分组或资产群组。已导入的平铺群组请使用下方「存量回填」页。",
+    "Settings take effect immediately; no plugin deactivation or reinstall is required.":
+        "设置保存后立即生效，无需停用或重装插件。",
+    "Whether to inject the parent group when a new group is added. Disable only if the hierarchy is managed manually; existing groups are not modified.":
+        "新增群组时是否自动注入父级群组。仅当完全手工维护层级时关闭；不会改动已存在的群组。",
+    "Recommended: Yes. Creates placeholder parent groups with no members so the leaf keeps its correct depth; run duplicate merge after native groups are imported.":
+        "建议选「是」：创建不含成员的占位父级，使末级群组保持正确层级深度；后续导入原生群组后可运行重名合并清理占位。",
+    "Recommended: Yes, so paths start at the OU level (e.g. SHPannatek / Department / Team) instead of domain components.":
+        "建议选「是」：路径从 OU 层开始（例如 SHPannatek / 部门 / 工作组），不显示域组件。",
+    "Default: empty. Changes apply only to newly added groups; use the backfill page below to rebuild existing paths (backup required).":
+        "默认为空。修改仅影响新加入的群组；如需重建存量路径请使用下方回填页（需先备份）。",
+    "Coordination and troubleshooting": "协同与排障要点",
+    "The level and completename maintained here are consumed by LDAP Default Group when selection_strategy is deepest_first. Rebuild the hierarchy before switching to that strategy.":
+        "本插件维护的 level/completename 供 LDAP Default Group 的「组织层级末级优先」策略使用；切换该策略前请先完成层级回填。",
+    "All write actions (backfill, reconciliation, duplicate merge) require config:UPDATE, a CSRF token, and a backup created within the last hour. See the operation guide for rollback.":
+        "所有写入操作（回填、对账、重名合并）均需 config:UPDATE 权限、CSRF 令牌及 1 小时内的备份；回滚方式见操作指南。",
+    "Settings are stored under context plugin:fullpathoforganizationalstructure in glpi_configs; this page requires config:READ.":
+        "配置保存在 glpi_configs 的 plugin:fullpathoforganizationalstructure 上下文中；本页仅需 config:READ 权限。",
 }
 
 HEADER_ZH = (
