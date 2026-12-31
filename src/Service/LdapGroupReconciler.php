@@ -524,11 +524,13 @@ final class LdapGroupReconciler
         self::$applying[$key] = true;
         try {
             $group = new Group();
+            // is_recursive is intentionally left to the pre_item_add hook,
+            // which inherits it from the parent group / entity convention
+            // instead of forcing 0 (so new groups stay visible in sub-entities).
             $id = $group->add([
                 'name'          => $cn,
                 'ldap_group_dn' => $dn,
                 'entities_id'   => $entityId,
-                'is_recursive'  => 0,
             ]);
             if ($id === false || $id === 0) {
                 Toolbox::logInFile('fpos', 'reconcile ADD failed: ' . $dn . PHP_EOL);

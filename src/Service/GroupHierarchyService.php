@@ -46,17 +46,109 @@ final class GroupHierarchyService
         }
 
         $entities_id  = (int) ($input['entities_id'] ?? 0);
-        $is_recursive = (int) ($input['is_recursive'] ?? 0);
+        $has_explicit = array_key_exists('is_recursive', $input);
+        // Provisional flag used for the structural parents created below:
+        // the caller's explicit value, otherwise the entity's usual setting.
+        $provisional  = $has_explicit
+            ? ((int) $input['is_recursive'] === 1 ? 1 : 0)
+            : self::inheritedIsRecursive($entities_id);
 
         self::$processing = true;
         try {
-            $parent_id = self::resolveParentId($dn, $entities_id, $is_recursive, $create, $skipDc, $searchBase);
+            $parent_id = self::resolveParentId($dn, $entities_id, $provisional, $create, $skipDc, $searchBase);
             if ($parent_id > 0) {
                 $input['groups_id'] = $parent_id;
+            }
+            // New groups without an explicit flag inherit the recursion
+            // setting: from their parent group when attached, otherwise the
+            // majority setting of the entity's existing groups. This keeps
+            // LDAP-imported / reconciled groups visible in sub-entities.
+            if (!$has_explicit) {
+                $input['is_recursive'] = self::inheritedIsRecursive(
+                    $entities_id,
+                    $parent_id > 0 ? $parent_id : null
+                );
             }
         } finally {
             self::$processing = false;
         }
+    }
+
+    /**
+     * Resolve the recursion flag a newly created group should inherit.
+     *
+     * Order of precedence:
+     *  1. An explicitly supplied value (caller knows best).
+     *  2. The parent group's flag when the new group is attached to one.
+     *  3. The majority flag among the entity's existing groups, so a fresh
+     *     import follows the convention already in place (GLPI default 0
+     *     when the entity has no group at all).
+     *
+     * @param int      $entities_id Entity the new group belongs to.
+     * @param int|null $parent_id   Direct parent id when already resolved.
+     * @param int|null $explicit    Value explicitly requested by the caller.
+     */
+    public static function inheritedIsRecursive(
+        int $entities_id,
+        ?int $parent_id = null,
+        ?int $explicit = null
+    ): int {
+        if ($explicit !== null) {
+            return $explicit === 1 ? 1 : 0;
+        }
+
+        if ($parent_id !== null && $parent_id > 0) {
+            $parent_flag = self::parentIsRecursive($parent_id);
+            if ($parent_flag !== null) {
+                return $parent_flag;
+            }
+        }
+
+        return self::entityMajorityIsRecursive($entities_id);
+    }
+
+    /**
+     * Read the recursion flag of an existing group, null when it is gone.
+     */
+    private static function parentIsRecursive(int $parent_id): ?int
+    {
+        global $DB;
+
+        $iter = $DB->request([
+            'SELECT' => ['is_recursive'],
+            'FROM'   => Group::getTable(),
+            'WHERE'  => ['id' => $parent_id],
+            'LIMIT'  => 1,
+        ]);
+        foreach ($iter as $row) {
+            return (int) $row['is_recursive'] === 1 ? 1 : 0;
+        }
+
+        return null;
+    }
+
+    /**
+     * Majority recursion flag among the groups of one entity.
+     * No groups yet (or a tie) keeps the GLPI default of 0.
+     */
+    private static function entityMajorityIsRecursive(int $entities_id): int
+    {
+        global $DB;
+
+        $counts = [0 => 0, 1 => 0];
+        $iter   = $DB->request([
+            'SELECT'   => ['is_recursive'],
+            'COUNT'    => 'c',
+            'FROM'     => Group::getTable(),
+            'WHERE'    => ['entities_id' => $entities_id],
+            'GROUPBY'  => 'is_recursive',
+        ]);
+        foreach ($iter as $row) {
+            $flag = (int) $row['is_recursive'] === 1 ? 1 : 0;
+            $counts[$flag] += (int) $row['c'];
+        }
+
+        return $counts[1] > $counts[0] ? 1 : 0;
     }
 
     /**

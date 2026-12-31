@@ -1,5 +1,11 @@
 # 变更日志
 
+## [0.8.0]
+- 新建群组递归属性改为继承（不再写死 `is_recursive = 0`）：优先继承父群组，顶层群组取同实体既有群组的多数设定，无既有群组时保持 GLPI 默认 0
+- `LdapGroupReconciler::applyAdd` 新建群组不再强制 `is_recursive = 0`，交由 `pre_item_add` 钩子继承
+- 群组层级重建（`GroupRebuildService`）创建缺失父级时按实体惯例取递归值，附加平铺群组时同步继承父群组的 `is_recursive`
+- 修复：子实体内新建/对账新增的群组因 `is_recursive = 0` 不在实体群组下拉中出现
+
 ## [0.7.0]
 - `setup.php` 版本与功能版本对齐至 0.7.0
 - 新增只读统一治理入口 `/governance`：三插件启用状态与版本、配置页互链、协同策略摘要、默认分组策略差异预览

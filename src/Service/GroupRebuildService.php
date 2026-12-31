@@ -218,10 +218,12 @@ final class GroupRebuildService
             }
 
             try {
+                // Missing ancestors follow the entity convention (inherited
+                // recursion) rather than the flat group's possibly stale flag.
                 $parent_id = GroupHierarchyService::resolveParentId(
                     $dn,
                     (int) $row['entities_id'],
-                    (int) $row['is_recursive'],
+                    GroupHierarchyService::inheritedIsRecursive((int) $row['entities_id']),
                     $create,
                     $s['skip_dc'],
                     $s['base']
@@ -246,10 +248,18 @@ final class GroupRebuildService
                 continue;
             }
 
-            $updated = $group->update([
+            $update = [
                 'id'        => (int) $row['id'],
                 'groups_id' => $parent_id,
-            ]);
+            ];
+            // The attached group inherits its parent's recursion flag so the
+            // branch stays consistent and visible in sub-entities.
+            $inherited = GroupHierarchyService::inheritedIsRecursive((int) $row['entities_id'], $parent_id);
+            if ((int) $row['is_recursive'] !== $inherited) {
+                $update['is_recursive'] = $inherited;
+            }
+
+            $updated = $group->update($update);
 
             if ($updated) {
                 $done++;
